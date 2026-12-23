@@ -247,6 +247,8 @@ img{display:block;max-width:100%}
 
 <script>
 {
+/* رابط خادم الشاتبوت على Cloudflare — الصقيه هون بعد ما تنشري الـWorker */
+const CHAT_API="https://rousol-chat.rsabobeh.workers.dev";
 const LI="https://www.linkedin.com/in/rousol-sabobeh",RD="https://rousoll.github.io/ai-roadmap.io/";
 const ARW='<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -370,6 +372,9 @@ function local(q){const n=" "+NRM(q)+" ",en=/[a-z]/i.test(q)&&!/[\u0600-\u06FF]/
  if(lastK&&MORE.some(w=>n.includes(NRM(w)))){const it=INT.find(i=>i.k===lastK);if(it&&it.more)return it.more}
  return en?"I didn't quite get that. I can tell you about Rousol's course, the free learning roadmap, her certifications, Platform Code work, events, or how to contact her.":"ما فهمت سؤالك بالضبط. أقدر أجاوبك عن: الكورس، خارطة التعلّم المجانية، شهادات رُسل، خبرتها بكود المنصّات، فعالياتها، أو كيف تتواصل معها."}
 async function ask(q,add,fi){if(busy||!q||!q.trim())return;busy=true;add("u",q);
+ if(fi==null&&!sample&&CHAT_API){const el=add("b","…");hist.push({role:"user",content:q});
+  try{const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({aud:AUD[aud].l,messages:hist.slice(-10)})});const j=await r.json();if(!r.ok||!j.text)throw 0;el.textContent=j.text;hist.push({role:"assistant",content:j.text})}
+  catch{const a=local(q);el.textContent=a;hist.push({role:"assistant",content:a})}busy=false;return}
  if(fi!=null||!sample){const a=fi!=null?FAQ[fi][1]:local(q);hist.push({role:"user",content:q},{role:"assistant",content:a});setTimeout(()=>{add("b",a);busy=false},450);return}
  const el=add("b","…");hist.push({role:"user",content:q});
  try{const r=await sample([{role:"user",content:KB+"\n\nالزائر: "+AUD[aud].l+". ابدأ."},{role:"assistant",content:"جاهز."},...hist.slice(-10)],{modelTier:"quick",cache:false,onText:({text})=>{el.textContent=text;el.parentElement&&el.scrollIntoView({block:"nearest"})}});el.textContent=r.text;hist.push({role:"assistant",content:r.text})}
